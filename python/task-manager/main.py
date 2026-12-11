@@ -1,60 +1,80 @@
+from task import delete_task, complete_task, create_task
 
-
-# TODO: Load and save tasks so they survive after the program closes.
-tasks =[]
-done = []
-
-
-def show_menu():
-    # TODO: Accept commands without worrying about capitalization (for example, exit or Exit).
-    print("add","view","complete","delete","Exit")
-    command = input("command?")
-    match command :
-        case "add" :
-            add_task(tasks)
-        case "view":
-            view_tasks(tasks)
-        case "complete":
-            complete_task(tasks)
-        case "delete":
-            delete_task(tasks)
-        case "Exit":
-            return
-        case _:
-            print("unkown command")
-
-
-
-def add_task(tasks):
-    # TODO: Reject blank task names.
-    tasks.append(input("add?"))
 
 def view_tasks(tasks):
-    # TODO: Show tasks one per line with numbers, and handle an empty list.
-    print(tasks)
+    if not tasks:
+        print("No tasks available.")
+        return
 
-def complete_task(tasks):
-    # TODO: Check that the selected task exists before removing it; consider IDs for duplicates.
-    complete = input()
-    tasks.remove(complete)
-    done.append(complete)
+    for index, task in enumerate(tasks, start=1):
+        status = "Completed" if task["completed"] else "Pending"
+        print(f"{index}. {task['title']} - {status}")
+        
 
-def delete_task(tasks):
-    # TODO: Check that the selected task exists before removing it.
-    tasks.remove(input("delete?"))
+def show_menu():
+    print("\n --- Task Manager ---")
+    print("1. Create a Task")
+    print("2. View a Task")
+    print("3. Complete a Task")
+    print("4. Delete a Task")
+    print("5. Exit")
+
+def select_task(tasks):
+    if not tasks :
+        print("no tasks are available")
+        return None
+    
+    view_tasks(tasks)
+
+
+    try : 
+        selected = int(input("Which Task do you want to select? "))
+
+        if 1<= selected <= len(tasks) :
+            return tasks[selected -1]["id"]
+        
+        print("invalid input")
+
+    except ValueError :
+        print("Enter a valid number")
+
+    return None
+
+
 
 def main():
- # TODO: Use consistent indentation and stop the loop when the user chooses Exit.
- while 1:
+    tasks = []
 
-    for task in tasks :
-        print(task,"[]")
-    for task in done :
-        # TODO: Print this task rather than the whole completed-task list.
-        print(done,"[X]")
-    show_menu()
+    while True:
+        show_menu()
+       
+        choice = input("Enter your choice: ")
 
-    
+        if choice == "1":
+            title = input("What is the Task ")
+            tasks.append(create_task(title))
 
-# TODO: Start the app only when this file is run directly, not when it is imported.
-main()
+        elif choice == "2":
+            view_tasks(tasks)
+
+        elif choice == "3":
+            id = select_task(tasks)
+            complete_task(id, tasks)
+
+        elif choice == "4":
+            id = select_task(tasks)
+            delete_task(id, tasks)
+
+        elif choice == "5":
+            print("Goodbye!")
+            break
+
+        else:
+            print("Invalid choice.")
+
+        
+
+
+if __name__ == "__main__":
+    main()
+
