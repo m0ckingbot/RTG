@@ -1,4 +1,5 @@
 from task import delete_task, complete_task, create_task
+from storage import load_tasks, save_tasks
 
 
 def view_tasks(tasks):
@@ -43,7 +44,7 @@ def select_task(tasks):
 
 
 def main():
-    tasks = []
+    tasks = load_tasks()
 
     while True:
         show_menu()
@@ -53,6 +54,7 @@ def main():
         if choice == "1":
             title = input("What is the Task ")
             tasks.append(create_task(title))
+            save_tasks(tasks)
 
         elif choice == "2":
             view_tasks(tasks)
@@ -60,10 +62,12 @@ def main():
         elif choice == "3":
             id = select_task(tasks)
             complete_task(id, tasks)
+            save_tasks(tasks)
 
         elif choice == "4":
             id = select_task(tasks)
             delete_task(id, tasks)
+            save_tasks(tasks)
 
         elif choice == "5":
             print("Goodbye!")
