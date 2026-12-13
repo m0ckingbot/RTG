@@ -3,16 +3,28 @@ from task import create_task, delete_task, complete_task
 from storage import save_tasks, load_tasks
 from tkinter import messagebox
 from tkinter import ttk
+import customtkinter as ctk
+from PIL import Image
+from pathlib import Path
+
 
 BG_COLOR = "#111827"
-FRAME_COLOR = "#1e293b"
-TEXT_COLOR = "#f8fafc"
-MUTED_COLOR = "#94a3b8"
-SUCCESS_COLOR = "#4ade80"
-DANGER_COLOR = "#f87171"
-WARNING_COLOR = "#fbbf24"
-PRIMARY_COLOR = "#2563eb"
-PRIMARY_A_COLOR = "#1d4ed8"
+FRAME_COLOR = "#1c2533"
+TEXT_COLOR = "#f5f5f7"
+MUTED_COLOR = "#98a2b3"
+SUCCESS_COLOR = "#81b89a"
+DANGER_COLOR = "#ce8589"
+WARNING_COLOR = "#c9b17c"
+PRIMARY_COLOR = "#3974c6"
+PRIMARY_A_COLOR = "#3063ab"
+BORDER_COLOR = "#2c3645"
+
+ASSETS_PATH = Path(__file__).resolve().parent / "assets"
+
+title_image = ctk.CTkImage(
+    light_image=Image.open(ASSETS_PATH / "title.png"),
+    size=(540, 180)
+)
 
 
 
@@ -55,50 +67,86 @@ def add_task():
     entry.delete(0, tk.END)
     refresh_tasks()
 
-label = tk.Label(root, text="My Tasks", font=("Arial", 24))
+label = ctk.CTkLabel(root,image=title_image, text="", font=("Arial", 24), fg_color="transparent")
 label.pack(pady=10)
 
-input_frame = tk.Frame(root, bg=BG_COLOR )
-input_frame.pack(fill="both", expand=False, padx = 40, pady = 5)
+input_frame = ctk.CTkFrame(
+    root,
+    fg_color=FRAME_COLOR,
+    height=48,
+    corner_radius=14
+
+)
+
+input_frame.pack(fill="x", padx=40, pady=10)
+input_frame.pack_propagate(False)
 
 
-add = ttk.Button(
+
+add = ctk.CTkButton(
     input_frame,
     text="+ Add Task",
     command=add_task,
-    style="Add.TButton"
+    width=150,
+    height=48,
+    corner_radius=14,
+    fg_color=PRIMARY_COLOR,
+    hover_color=PRIMARY_A_COLOR,
+    text_color=TEXT_COLOR,
+    font=("Arial", 14, "bold"),
+    bg_color=FRAME_COLOR
 )
 
-add.pack(side="right", padx=(10, 0))
-entry = tk.Entry(input_frame, width=20, bg=FRAME_COLOR, fg=TEXT_COLOR, insertbackground=TEXT_COLOR, font=("Arial", 16), relief="flat")
-entry.pack(pady=20, side="left", expand=True, fill="x")
+add.pack(side="right")
+entry = ctk.CTkEntry(input_frame, height=40,fg_color="transparent",border_width=0,corner_radius=0, text_color=TEXT_COLOR,placeholder_text="Add a new task...",placeholder_text_color=MUTED_COLOR, font=("Arial", 16), bg_color= FRAME_COLOR)
+entry.pack(padx=(15,0), side="left", expand=True, fill="x")
 
 def create_task_row(parent, task):
-    row = tk.Frame(parent)
-    row.pack(fill="x", padx=5, pady=5)
+    row = ctk.CTkFrame(parent, fg_color=FRAME_COLOR, corner_radius=12, height=55)
+    row.pack(fill="x", padx=10, pady=5)
 
-    label = tk.Label(row, text=task["title"])
-    label.pack(side="left")
-
-    delete_button = ttk.Button(
+    label = ctk.CTkLabel(
         row,
-        text="✕",
-        style="Delete.TButton",
-        width=3,
-        command=lambda: remove_task(task["id"])
-)
+        text=task["title"],
+        text_color=TEXT_COLOR,
+        fg_color="transparent",
+        font=("Arial", 14),
+        anchor="w"
+        
+        )
+    label.pack(side="left", padx = 12, pady = 10)
 
-    delete_button.pack(side="right", padx=3)
+    delete_button = ctk.CTkButton(
+    row,
+    text="✕",
+    width=32,
+    height=32,
+    corner_radius=8,
+    fg_color="#7f1d1d",
+    hover_color="#991b1b",
+    text_color=DANGER_COLOR,
+    font=("Arial", 16, "bold"),
+    command=lambda: remove_task(task["id"])
+     )
+
+    delete_button.pack(side="right", padx=(3, 8), pady=8)
 
     if not task["completed"]:
-        complete_button = ttk.Button(
-        row,
-        text="✓",
-        style="Complete.TButton",
-        width=3,
-        command=lambda: complete__task(task["id"])
-) 
-        complete_button.pack(side="right", padx=3)
+
+        complete_button = ctk.CTkButton(
+    row,
+    text="✓",
+    width=32,
+    height=32,
+    corner_radius=8,
+    fg_color="#14532d",
+    hover_color="#166534",
+    text_color=SUCCESS_COLOR,
+    font=("Arial", 16, "bold"),
+    command=lambda: complete__task(task["id"])
+)
+        complete_button.pack(side="right", padx=(3, 8), pady=8)
+
 
 
 
@@ -134,43 +182,20 @@ def complete__task(task_id):
 
 
 
-style.configure(
-    "Delete.TButton",
-    background=FRAME_COLOR,
-    foreground=DANGER_COLOR,
-    font=("Arial", 14),
-    borderwidth=0,
-    padding=5
+
+
+
+
+
+
+
+
+
+tasks_frame = ctk.CTkFrame(
+    root,
+    fg_color="transparent",
+    corner_radius=0
 )
-
-style.configure(
-    "Complete.TButton",
-    background=FRAME_COLOR,
-    foreground=SUCCESS_COLOR,
-    font=("Arial", 14),
-    borderwidth=0,
-    padding=5
-)
-
-style.map(
-    "Delete.TButton",
-    background=[("active", "#7f1d1d")]
-)
-
-style.map(
-    "Complete.TButton",
-    background=[("active", "#14532d")]
-)
-
-
-
-
-
-
-
-
-
-tasks_frame = ttk.Frame(root)
 tasks_frame.pack(fill="both", expand=True, padx=20, pady=10)
 tasks_frame.columnconfigure(index=1, weight=1, uniform="group" )
 tasks_frame.columnconfigure(index=0, weight=1, uniform="group" )
@@ -181,12 +206,84 @@ tasks_frame.rowconfigure(0, weight=1 )
 
 
 
-done_frame = tk.LabelFrame(tasks_frame, text="Completed",bg=BG_COLOR, font= ("Arial", 16 , "bold"), fg=SUCCESS_COLOR)
-done_frame.grid(row=0,column=1,sticky="nsew")
+done_container = ctk.CTkScrollableFrame(
+                          tasks_frame,
+                          fg_color=BG_COLOR,
+                          corner_radius=16,
+                          border_width=1,
+                          border_color=BORDER_COLOR,
+                          scrollbar_fg_color=BG_COLOR,
+                          scrollbar_button_color=BORDER_COLOR,
+scrollbar_button_hover_color=MUTED_COLOR,
+                           )
+done_container.grid(
+    row = 0,
+    column = 1,
+    sticky = "nsew",
+    padx = 8
+)
+done_title = ctk.CTkLabel(
+    done_container,
+    text="✓ Completed",
+    text_color=SUCCESS_COLOR,
+    font=("Arial", 20, "bold"),
+    height= 36
+)
+
+done_title.pack(pady=(15, 10))
+
+done_frame = ctk.CTkFrame(
+    done_container,
+    fg_color="transparent",
+    corner_radius=0
+)
+done_frame.pack(
+    fill="both",
+    expand=True,
+    padx=5,
+    pady=(0, 10)
+)
 
 
-pending_frame = tk.LabelFrame(tasks_frame, text="Current", bg=BG_COLOR, font = ("Arial", 16 , "bold"), fg = WARNING_COLOR)
-pending_frame.grid(row=0, column=0, sticky="nsew")
+pending_container = ctk.CTkScrollableFrame(
+                         tasks_frame,
+                         fg_color=BG_COLOR,
+                         corner_radius=16,
+                         border_width=1,
+                         border_color=BORDER_COLOR,
+                         scrollbar_fg_color=BG_COLOR,
+                         scrollbar_button_color=BORDER_COLOR,
+                         scrollbar_button_hover_color=MUTED_COLOR
+)
+pending_container.grid(
+    row = 0,
+    column = 0,
+    sticky = "nsew",
+    padx = 8
+)
+pending_title = ctk.CTkLabel(
+    pending_container,
+    text="◷ Pending",
+    text_color=WARNING_COLOR,
+    font=("Helvetica", 20, "bold"),
+    height = 36
+)
+
+pending_title.pack(pady=(15, 10))
+
+pending_frame = ctk.CTkFrame(
+    pending_container,
+    fg_color="transparent",
+    corner_radius=0
+)
+pending_frame.pack(
+    fill="both",
+    expand=True,
+    padx=5,
+    pady=(0, 10)
+)
+
+
 
 
 
